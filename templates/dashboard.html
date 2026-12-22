@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard – Expense Tracker{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Dashboard</h1>
+    <p class="subtitle">Your financial overview</p>
+  </div>
+  <div class="month-nav">
+    <button class="btn-icon" id="prevMonth"><i class="bi bi-chevron-left"></i></button>
+    <span id="monthLabel" class="month-label"></span>
+    <button class="btn-icon" id="nextMonth"><i class="bi bi-chevron-right"></i></button>
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="stats-grid">
+  <div class="stat-card primary">
+    <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+    <div class="stat-info">
+      <span class="stat-label">Total Spent</span>
+      <span class="stat-value" id="totalSpent">$0.00</span>
+      <span class="stat-change" id="spentChange"></span>
+    </div>
+  </div>
+  <div class="stat-card success">
+    <div class="stat-icon"><i class="bi bi-receipt"></i></div>
+    <div class="stat-info">
+      <span class="stat-label">Transactions</span>
+      <span class="stat-value" id="txCount">0</span>
+    </div>
+  </div>
+  <div class="stat-card warning">
+    <div class="stat-icon"><i class="bi bi-graph-up"></i></div>
+    <div class="stat-info">
+      <span class="stat-label">Avg per Day</span>
+      <span class="stat-value" id="avgDay">$0.00</span>
+    </div>
+  </div>
+  <div class="stat-card info">
+    <div class="stat-icon"><i class="bi bi-bookmark-star"></i></div>
+    <div class="stat-info">
+      <span class="stat-label">Top Category</span>
+      <span class="stat-value" id="topCat">—</span>
+    </div>
+  </div>
+</div>
+
+<!-- Charts -->
+<div class="charts-grid">
+  <div class="card chart-card">
+    <div class="card-header"><h3>Spending by Category</h3></div>
+    <div class="chart-wrap">
+      <canvas id="donutChart"></canvas>
+    </div>
+    <div id="legendList" class="legend-list"></div>
+  </div>
+  <div class="card chart-card wide">
+    <div class="card-header"><h3>Daily Spending Trend</h3></div>
+    <canvas id="lineChart" height="120"></canvas>
+  </div>
+</div>
+
+<!-- Recent Expenses -->
+<div class="card">
+  <div class="card-header">
+    <h3>Recent Expenses</h3>
+    <a href="/expenses" class="link-btn">View All <i class="bi bi-arrow-right"></i></a>
+  </div>
+  <div id="recentList" class="expense-list"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}
