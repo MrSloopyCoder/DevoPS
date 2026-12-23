@@ -1,0 +1,49 @@
+# ── Production environment override ───────────────────────────────────────
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.prod.yml up -d
+#
+# Differences from base:
+#   - Gunicorn with 4 workers
+#   - Secrets from environment variables only (never hardcoded)
+#   - Restart policy: always
+#   - Resource limits enforced
+#   - DB not exposed to host (internal network only)
+
+version: "3.9"
+
+services:
+  web:
+    container_name: expense_web_prod
+    command: gunicorn --bind 0.0.0.0:5000 --workers 4 --timeout 60
+                      --access-logfile - --error-logfile - app:app
+    environment:
+      FLASK_ENV: production
+      FLASK_DEBUG: "0"
+      SECRET_KEY: ${SECRET_KEY}           # must be set in environment
+      MYSQL_HOST: db
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DB: ${MYSQL_DB}
+      APP_VERSION: ${APP_VERSION}
+    ports:
+      - "80:5000"
+    restart: always
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+
+  db:
+    container_name: expense_db_prod
+    ports: []              # DB NOT exposed to host in production
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DB}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 1G

@@ -1,0 +1,39 @@
+# ── Development environment override ──────────────────────────────────────
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.dev.yml up
+#
+# Differences from base:
+#   - Flask runs in debug mode with hot-reload
+#   - Source code is mounted as a volume (no rebuild needed on code change)
+#   - Ports are exposed for direct DB access from the host
+#   - No resource limits
+
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: .
+      target: base
+    command: python app.py
+    volumes:
+      - .:/app            # hot-reload: code changes reflected instantly
+    environment:
+      FLASK_ENV: development
+      FLASK_DEBUG: "1"
+      SECRET_KEY: dev-secret-not-for-production
+      MYSQL_HOST: db
+      MYSQL_USER: tracker_user
+      MYSQL_PASSWORD: tracker_pass
+      MYSQL_DB: expense_tracker
+      APP_VERSION: dev
+    ports:
+      - "5000:5000"
+
+  db:
+    ports:
+      - "3306:3306"       # expose DB to host for MySQL Workbench access
+    environment:
+      MYSQL_ROOT_PASSWORD: devroot
+      MYSQL_DATABASE: expense_tracker
+      MYSQL_USER: tracker_user
+      MYSQL_PASSWORD: tracker_pass

@@ -1,0 +1,45 @@
+# ── Staging environment override ──────────────────────────────────────────
+# Usage: docker-compose -f docker-compose.yml -f docker-compose.staging.yml up
+#
+# Differences from base:
+#   - Runs on port 5001 to avoid clashing with prod on the same host
+#   - Uses staging-specific secrets
+#   - Debug OFF, but verbose logging ON
+#   - Resource limits applied
+
+version: "3.9"
+
+services:
+  web:
+    container_name: expense_web_staging
+    ports:
+      - "5001:5000"
+    environment:
+      FLASK_ENV: staging
+      FLASK_DEBUG: "0"
+      SECRET_KEY: staging-secret-replace-in-ci
+      MYSQL_HOST: db
+      MYSQL_USER: tracker_user
+      MYSQL_PASSWORD: staging_tracker_pass
+      MYSQL_DB: expense_tracker_staging
+      APP_VERSION: ${APP_VERSION:-staging}
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 256M
+
+  db:
+    container_name: expense_db_staging
+    ports:
+      - "3307:3306"       # different host port so staging DB doesn't clash
+    environment:
+      MYSQL_ROOT_PASSWORD: stagingroot
+      MYSQL_DATABASE: expense_tracker_staging
+      MYSQL_USER: tracker_user
+      MYSQL_PASSWORD: staging_tracker_pass
+    deploy:
+      resources:
+        limits:
+          cpus: '0.50'
+          memory: 512M
